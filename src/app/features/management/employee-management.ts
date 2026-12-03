@@ -61,6 +61,6 @@ export class EmployeeManagementComponent {
     this.closeForm();
   }
   resetPassword(employee:Employee){if(!this.canResetPassword)return;const password=window.prompt(`Set a new password for ${employee.name} (at least 8 characters):`);if(password===null)return;if(password.trim().length<8){this.toast.show('Password must be at least 8 characters.');return;}this.data.update('employees',{...employee,password:password.trim()});this.toast.show('Password reset successfully.');}
-  toggleStatus(employee:Employee){if(!this.canToggleAccount||employee.id===this.auth.current()?.id)return;const next=employee.status==='Active'?'Inactive':'Active';if(!window.confirm(`${next==='Inactive'?'Deactivate':'Activate'} ${employee.name}'s account?`))return;this.data.update('employees',{...employee,status:next});this.data.persist();this.toast.show(`Account ${next.toLowerCase()}.`);}
+  toggleStatus(employee:Employee){if(!this.canToggleAccount||employee.id===this.auth.current()?.id)return;const next=employee.status==='Active'?'Inactive':'Active';if(!window.confirm(`${next==='Inactive'?'Deactivate':'Activate'} ${employee.name}'s account?`))return;this.data.update('employees',{...employee,status:next});this.toast.show(`Account ${next.toLowerCase()}.`);}
   setPhoto(event:Event){const file=(event.target as HTMLInputElement).files?.[0];if(!file)return;if(file.size>2_000_000){this.toast.show('Choose an image under 2 MB.');return;}const reader=new FileReader();reader.onload=()=>this.form.profilePicture=String(reader.result);reader.readAsDataURL(file);}
 }
