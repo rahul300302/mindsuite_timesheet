@@ -1,0 +1,48 @@
+import { AccessModule } from './models';
+export interface NavItem { label:string; icon:string; route:string; module:AccessModule }
+export function employeeNav():NavItem[]{return [
+  {label:'Dashboard',icon:'grid',route:'/employee/dashboard',module:'dashboard'},
+  {label:'Daily Timesheet',icon:'clock',route:'/timesheets/daily',module:'daily-timesheet'},
+  {label:'Monthly Timesheet',icon:'calendar',route:'/timesheets/monthly',module:'monthly-timesheet'},
+  {label:'Leave',icon:'plane',route:'/leave',module:'leave'},
+  {label:'Permission',icon:'key',route:'/permission',module:'permission'},
+  {label:'Attendance',icon:'fingerprint',route:'/attendance',module:'attendance'},
+  {label:'Projects',icon:'briefcase',route:'/projects',module:'projects'},
+  {label:'Holidays',icon:'sun',route:'/holidays',module:'holidays'},
+  {label:'Reports',icon:'bar-chart',route:'/reports',module:'reports'},
+  {label:'Profile',icon:'user',route:'/profile',module:'profile'},
+]}
+export function pmNav():NavItem[]{return [
+  {label:'PM Dashboard',icon:'grid',route:'/pm/dashboard',module:'dashboard'},
+  {label:'Approval Queue',icon:'check-square',route:'/pm/approvals',module:'monthly-timesheet'},
+  {label:'My Timesheet',icon:'clock',route:'/timesheets/daily',module:'daily-timesheet'},
+  {label:'My Leave',icon:'plane',route:'/leave',module:'leave'},
+  {label:'My Permissions',icon:'key',route:'/permission',module:'permission'},
+  {label:'Team Reports',icon:'bar-chart',route:'/pm/reports',module:'reports'},
+  {label:'Projects',icon:'briefcase',route:'/hr/projects',module:'projects'},
+  {label:'Departments',icon:'building',route:'/hr/departments',module:'settings'},
+  {label:'Employees',icon:'users',route:'/hr/employees',module:'employees'},
+  {label:'Modules',icon:'layers',route:'/hr/modules',module:'modules'},
+  {label:'Tasks',icon:'check-square',route:'/hr/tasks',module:'tasks'},
+  {label:'Attendance',icon:'fingerprint',route:'/hr/attendance',module:'attendance'},
+  {label:'Leave management',icon:'plane',route:'/hr/leave',module:'leave'},
+  {label:'Permission management',icon:'key',route:'/hr/permission',module:'permission'},
+  {label:'Holidays',icon:'sun',route:'/holidays',module:'holidays'},
+  {label:'Profile',icon:'user',route:'/profile',module:'profile'},
+]}
+export function hrNav():NavItem[]{return [
+  {label:'HR Dashboard',icon:'grid',route:'/hr/dashboard',module:'dashboard'},
+  {label:'Employees',icon:'users',route:'/hr/employees',module:'employees'},
+  {label:'Departments',icon:'building',route:'/hr/departments',module:'settings'},
+  {label:'Projects',icon:'briefcase',route:'/hr/projects',module:'projects'},
+  {label:'Modules',icon:'layers',route:'/hr/modules',module:'modules'},
+  {label:'Tasks',icon:'check-square',route:'/hr/tasks',module:'tasks'},
+  {label:'Timesheets',icon:'clock',route:'/hr/timesheets',module:'hr-final-approval'},
+  {label:'Leave',icon:'plane',route:'/hr/leave',module:'leave'},
+  {label:'Permissions',icon:'key',route:'/hr/permission',module:'permission'},
+  {label:'Attendance',icon:'fingerprint',route:'/hr/attendance',module:'attendance'},
+  {label:'Holidays',icon:'sun',route:'/holidays',module:'holidays'},
+  {label:'Reports',icon:'bar-chart',route:'/reports',module:'reports'},
+  {label:'Roles & Permissions',icon:'shield',route:'/hr/roles',module:'settings'},
+  {label:'Settings',icon:'settings',route:'/settings',module:'settings'},
+]}

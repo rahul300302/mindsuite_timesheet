@@ -1,6 +1,6 @@
 export type Role = 'Employee' | 'Project Manager' | 'HR Admin';
 export interface Employee { id:string; name:string; email:string; password:string; role:Role; department:string; designation:string; reportingManager:string; projectManager?:string; phone:string; location:string; joiningDate:string; status:string; avatar:string; employeeType?:string; profilePicture?:string }
-export type AccessModule = 'dashboard'|'daily-timesheet'|'monthly-timesheet'|'employees'|'projects'|'modules'|'tasks'|'leave'|'permission'|'attendance'|'holidays'|'reports'|'profile'|'settings';
+export type AccessModule = 'dashboard'|'daily-timesheet'|'monthly-timesheet'|'hr-final-approval'|'employees'|'projects'|'modules'|'tasks'|'leave'|'permission'|'attendance'|'holidays'|'reports'|'profile'|'settings';
 export type PermissionAction = 'view'|'create'|'edit'|'delete'|'submit'|'approve'|'reject'|'export'|'manage';
 export type PermissionMap = Partial<Record<AccessModule, PermissionAction[]>>;
 export interface AccessControl { rolePermissions:Record<Role,PermissionMap>; userPermissions:Record<string,PermissionMap> }

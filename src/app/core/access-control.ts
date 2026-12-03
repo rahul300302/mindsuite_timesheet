@@ -4,6 +4,7 @@ export const accessModules: { key: AccessModule; label: string }[] = [
   { key: 'dashboard', label: 'Dashboard' },
   { key: 'daily-timesheet', label: 'Daily Timesheet' },
   { key: 'monthly-timesheet', label: 'Monthly Timesheet' },
+  { key: 'hr-final-approval', label: 'Final HR Approval' },
   { key: 'employees', label: 'Employee Management' },
   { key: 'projects', label: 'Project Management' },
   { key: 'modules', label: 'Module Management' },

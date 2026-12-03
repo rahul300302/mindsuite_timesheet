@@ -1,7 +1,7 @@
 import { Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
-import { AccessModule, AppData, PermissionAction, PermissionMap, Role, Timesheet, LeaveRequest, PermissionRequest } from './models';
+import { AccessModule, AppData, PermissionAction, Role, Timesheet, LeaveRequest, PermissionRequest } from './models';
 import { defaultRolePermissions, mergeAccessControl } from './access-control';
 
 @Injectable({providedIn:'root'})
@@ -11,7 +11,12 @@ export class DataService {
   readonly ready=signal(false);
   readonly revision=signal(0);
   value!:AppData;
-  constructor(private http:HttpClient){}
+  constructor(private http:HttpClient){
+    window.addEventListener('storage',event=>{
+      if(event.key!==this.storageKey||!event.newValue)return;
+      try{this.value=JSON.parse(event.newValue);this.value.accessControl=mergeAccessControl(this.value.accessControl);this.revision.update(value=>value+1);}catch{/* Ignore incomplete external writes. */}
+    });
+  }
   async initialize(){
     const saved=localStorage.getItem(this.storageKey);
     if(saved){ this.value=JSON.parse(saved); }
@@ -22,7 +27,12 @@ export class DataService {
   }
   persist(){ localStorage.setItem(this.storageKey,JSON.stringify(this.value)); this.revision.update(value=>value+1); }
   can(userId:string,role:Role,module:AccessModule,action:PermissionAction):boolean {
+    const employee=this.value.employees.find(candidate=>candidate.id===userId);
+    if(!employee||employee.status!=='Active')return false;
+    role=employee.role;
     if(role==='HR Admin') return true;
+    if(module==='hr-final-approval')return false;
+    if(role==='Employee'&&module==='monthly-timesheet'&&(action==='approve'||action==='reject'))return false;
     const access=this.value.accessControl ?? mergeAccessControl();
     const userPermissions=access.userPermissions[userId]?.[module];
     const allowed=userPermissions ?? access.rolePermissions[role]?.[module] ?? [];
@@ -30,7 +40,7 @@ export class DataService {
   }
   seedAccessControl(){return {rolePermissions:defaultRolePermissions(),userPermissions:{}} as NonNullable<AppData['accessControl']>;}
   setRolePermission(role:Role,module:AccessModule,action:PermissionAction,enabled:boolean){
-    if(role==='HR Admin') return;
+    if(role==='HR Admin'||module==='hr-final-approval'||(role==='Employee'&&module==='monthly-timesheet'&&(action==='approve'||action==='reject'))) return;
     this.value.accessControl ??= mergeAccessControl();
     const current=new Set(this.value.accessControl.rolePermissions[role]?.[module] ?? []);
     enabled?current.add(action):current.delete(action);
@@ -38,7 +48,9 @@ export class DataService {
   }
   setUserPermission(userId:string,module:AccessModule,action:PermissionAction,enabled:boolean){
     this.value.accessControl ??= mergeAccessControl();
-    const current=new Set(this.value.accessControl.userPermissions[userId]?.[module] ?? this.value.accessControl.rolePermissions[this.value.employees.find(e=>e.id===userId)?.role ?? 'Employee']?.[module] ?? []);
+    const role=this.value.employees.find(e=>e.id===userId)?.role ?? 'Employee';
+    if(module==='hr-final-approval'||(role==='Employee'&&module==='monthly-timesheet'&&(action==='approve'||action==='reject')))return;
+    const current=new Set(this.value.accessControl.userPermissions[userId]?.[module] ?? this.value.accessControl.rolePermissions[role]?.[module] ?? []);
     enabled?current.add(action):current.delete(action);
     this.value.accessControl.userPermissions[userId] ??= {};
     this.value.accessControl.userPermissions[userId][module]=[...current]; this.persist();

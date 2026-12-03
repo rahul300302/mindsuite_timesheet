@@ -4,8 +4,14 @@ import { DataService } from './data.service';
 
 @Injectable({providedIn:'root'})
 export class AuthService {
-  current = signal<Employee|null>(this.restore());
-  constructor(private data: DataService) {}
+  current = signal<Employee|null>(null);
+  constructor(private data: DataService) {
+    this.current.set(this.restore());
+    window.addEventListener('storage',event=>{
+      if(event.key==='hrms_session'){this.current.set(this.restore());return;}
+      if(event.key==='hrms_corporate_data'&&this.current()){this.current.set(this.restore());}
+    });
+  }
   private restore(): Employee|null {
     try {
       const saved=JSON.parse(localStorage.getItem('hrms_session') || 'null') as Employee|null;
@@ -21,13 +27,14 @@ export class AuthService {
       'user@gmail.com':'Employee',
     };
     const demoRole=demoAccounts[normalizedEmail];
-    const user = demoRole
-      ? password==='Mind@123' ? this.data.value.employees.find(e=>e.role===demoRole && e.status==='Active') : undefined
-      : this.data.value.employees.find(e => e.email.toLowerCase()===normalizedEmail && e.password===password && e.status==='Active');
+    const account=this.data.value.employees.find(employee=>employee.email.toLowerCase()===normalizedEmail);
+    const user = account
+      ? account.password===password&&account.status==='Active' ? account : undefined
+      : demoRole&&password==='Mind@123' ? this.data.value.employees.find(employee=>employee.role===demoRole&&employee.status==='Active') : undefined;
     if (!user) return null;
     this.current.set(user); localStorage.setItem('hrms_session',JSON.stringify(user)); return user;
   }
   logout(){ this.current.set(null); localStorage.removeItem('hrms_session'); }
   isLoggedIn(){ const user=this.current(); return !!user && this.data.value.employees.some(employee=>employee.id===user.id && employee.status==='Active'); }
-  hasRole(...roles:string[]){ return !!this.current() && roles.includes(this.current()!.role); }
+  hasRole(...roles:string[]){ const user=this.current();const saved=user&&this.data.value.employees.find(employee=>employee.id===user.id&&employee.status==='Active');return !!saved&&roles.includes(saved.role); }
 }
