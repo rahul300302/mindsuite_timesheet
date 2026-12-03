@@ -1,53 +1,37 @@
 import { Routes } from '@angular/router';
 import { authGuard, permissionGuard, roleGuard, defaultRouteGuard } from './core/auth.guard';
-import { LoginComponent } from './features/auth/login';
 import { ShellComponent } from './layout/shell';
-import { DashboardComponent } from './features/dashboard/dashboard';
-import { PMDashboardComponent } from './features/dashboard/pm';
-import { HRDashboardComponent } from './features/dashboard/hr';
-import { AccessDeniedComponent } from './features/dashboard/access-denied';
-import { DailyTimesheetComponent } from './features/timesheet/daily';
-import { MonthlyTimesheetComponent } from './features/timesheet/monthly';
-import { LeaveComponent } from './features/management/leave';
-import { PermissionComponent } from './features/management/permission';
-import { ProfileComponent } from './features/management/profile';
-import { GenericComponent } from './features/management/generic';
-import { AttendanceComponent } from './features/management/attendance';
-import { EmployeeManagementComponent } from './features/management/employee-management';
-import { RolePermissionsComponent } from './features/management/role-permissions';
-import { SettingsComponent } from './features/management/settings';
-import { NotFoundComponent } from './features/dashboard/not-found';
 
 export const routes: Routes = [
-  { path: 'login', component: LoginComponent },
+  { path: 'login', loadComponent: () => import('./features/auth/login').then(module => module.LoginComponent) },
   { path: '', component: ShellComponent, canActivate: [authGuard], children: [
-    { path: 'access-denied', component: AccessDeniedComponent },
-    { path: '', pathMatch: 'full', canActivate: [defaultRouteGuard], component: DashboardComponent },
-    { path: 'employee/dashboard', component: DashboardComponent, canActivate: [roleGuard(['Employee']), permissionGuard('dashboard')] },
-    { path: 'timesheets/daily', component: DailyTimesheetComponent, canActivate: [roleGuard(['Employee','Project Manager']), permissionGuard('daily-timesheet')] },
-    { path: 'timesheets/monthly', component: MonthlyTimesheetComponent, canActivate: [permissionGuard('monthly-timesheet')] },
-    { path: 'leave', component: LeaveComponent, canActivate: [roleGuard(['Employee','Project Manager']), permissionGuard('leave')] },
-    { path: 'permission', component: PermissionComponent, canActivate: [roleGuard(['Employee','Project Manager']), permissionGuard('permission')] },
-    { path: 'attendance', component: AttendanceComponent, canActivate: [permissionGuard('attendance')] },
-    { path: 'projects', component: GenericComponent, canActivate: [permissionGuard('projects')], data: { mode: 'projects', title: 'Assigned Projects', section: 'PROJECTS' } },
-    { path: 'holidays', component: GenericComponent, canActivate: [permissionGuard('holidays')], data: { mode: 'holidays', title: 'Company Holidays', section: 'CALENDAR' } },
-    { path: 'profile', component: ProfileComponent, canActivate: [permissionGuard('profile')] },
-    { path: 'pm/dashboard', component: PMDashboardComponent, canActivate: [roleGuard(['Project Manager']), permissionGuard('dashboard')] },
-    { path: 'pm/approvals', component: PMDashboardComponent, canActivate: [roleGuard(['Project Manager']), permissionGuard('monthly-timesheet')] },
-    { path: 'pm/reports', component: GenericComponent, canActivate: [roleGuard(['Project Manager']), permissionGuard('reports')], data: { mode: 'reports', title: 'Team Reports', section: 'ANALYTICS' } },
-    { path: 'hr/dashboard', component: HRDashboardComponent, canActivate: [roleGuard(['HR Admin']), permissionGuard('dashboard')] },
-    { path: 'hr/employees', component: EmployeeManagementComponent, canActivate: [roleGuard(['HR Admin','Project Manager']), permissionGuard('employees')] },
-    { path: 'hr/roles', component: RolePermissionsComponent, canActivate: [roleGuard(['HR Admin']), permissionGuard('settings')] },
-    { path: 'hr/departments', component: GenericComponent, canActivate: [roleGuard(['HR Admin','Project Manager']), permissionGuard('settings')], data: { mode: 'hr-departments', title: 'Department Management', section: 'ORGANIZATION' } },
-    { path: 'hr/projects', component: GenericComponent, canActivate: [roleGuard(['HR Admin','Project Manager']), permissionGuard('projects')], data: { mode: 'hr-projects', title: 'Project Management', section: 'PROJECTS' } },
-    { path: 'hr/modules', component: GenericComponent, canActivate: [roleGuard(['HR Admin','Project Manager']), permissionGuard('modules')], data: { mode: 'modules', title: 'Module Management', section: 'PROJECTS' } },
-    { path: 'hr/tasks', component: GenericComponent, canActivate: [roleGuard(['HR Admin','Project Manager']), permissionGuard('tasks')], data: { mode: 'tasks', title: 'Task Management', section: 'PROJECTS' } },
-    { path: 'hr/timesheets', component: GenericComponent, canActivate: [roleGuard(['HR Admin','Project Manager']), permissionGuard('hr-final-approval')], data: { mode: 'hr-timesheets', title: 'Timesheet Approvals', section: 'APPROVALS' } },
-    { path: 'hr/leave', component: GenericComponent, canActivate: [roleGuard(['HR Admin','Project Manager']), permissionGuard('leave')], data: { mode: 'hr-leave', title: 'Leave Approvals', section: 'APPROVALS' } },
-    { path: 'hr/permission', component: GenericComponent, canActivate: [roleGuard(['HR Admin','Project Manager']), permissionGuard('permission')], data: { mode: 'hr-permission', title: 'Permission Approvals', section: 'APPROVALS' } },
-    { path: 'hr/attendance', component: AttendanceComponent, canActivate: [roleGuard(['HR Admin','Project Manager']), permissionGuard('attendance')] },
-    { path: 'reports', component: GenericComponent, canActivate: [permissionGuard('reports')], data: { mode: 'reports', title: 'Reports & Analytics', section: 'ANALYTICS' } },
-    { path: 'settings', component: SettingsComponent, canActivate: [roleGuard(['HR Admin']), permissionGuard('settings')] },
+    { path: 'access-denied', loadComponent: () => import('./features/dashboard/access-denied').then(module => module.AccessDeniedComponent) },
+    { path: '', pathMatch: 'full', canActivate: [defaultRouteGuard], loadComponent: () => import('./features/dashboard/dashboard').then(module => module.DashboardComponent) },
+    { path: 'employee/dashboard', canActivate: [roleGuard(['Employee']), permissionGuard('dashboard')], loadComponent: () => import('./features/dashboard/dashboard').then(module => module.DashboardComponent) },
+    { path: 'timesheets/daily', canActivate: [roleGuard(['Employee','Project Manager']), permissionGuard('daily-timesheet')], loadComponent: () => import('./features/timesheet/daily').then(module => module.DailyTimesheetComponent) },
+    { path: 'timesheets/monthly', canActivate: [permissionGuard('monthly-timesheet')], loadComponent: () => import('./features/timesheet/monthly').then(module => module.MonthlyTimesheetComponent) },
+    { path: 'leave', canActivate: [roleGuard(['Employee','Project Manager']), permissionGuard('leave')], loadComponent: () => import('./features/management/leave').then(module => module.LeaveComponent) },
+    { path: 'permission', canActivate: [roleGuard(['Employee','Project Manager']), permissionGuard('permission')], loadComponent: () => import('./features/management/permission').then(module => module.PermissionComponent) },
+    { path: 'attendance', canActivate: [permissionGuard('attendance')], loadComponent: () => import('./features/management/attendance').then(module => module.AttendanceComponent) },
+    { path: 'projects', canActivate: [permissionGuard('projects')], data: { mode: 'projects', title: 'Assigned Projects', section: 'PROJECTS' }, loadComponent: () => import('./features/management/generic').then(module => module.GenericComponent) },
+    { path: 'holidays', canActivate: [permissionGuard('holidays')], data: { mode: 'holidays', title: 'Company Holidays', section: 'CALENDAR' }, loadComponent: () => import('./features/management/generic').then(module => module.GenericComponent) },
+    { path: 'profile', canActivate: [permissionGuard('profile')], loadComponent: () => import('./features/management/profile').then(module => module.ProfileComponent) },
+    { path: 'pm/dashboard', canActivate: [roleGuard(['Project Manager']), permissionGuard('dashboard')], loadComponent: () => import('./features/dashboard/pm').then(module => module.PMDashboardComponent) },
+    { path: 'pm/approvals', canActivate: [roleGuard(['Project Manager']), permissionGuard('monthly-timesheet')], loadComponent: () => import('./features/dashboard/pm').then(module => module.PMDashboardComponent) },
+    { path: 'pm/reports', canActivate: [roleGuard(['Project Manager']), permissionGuard('reports')], data: { mode: 'reports', title: 'Team Reports', section: 'ANALYTICS' }, loadComponent: () => import('./features/management/generic').then(module => module.GenericComponent) },
+    { path: 'hr/dashboard', canActivate: [roleGuard(['HR Admin']), permissionGuard('dashboard')], loadComponent: () => import('./features/dashboard/hr').then(module => module.HRDashboardComponent) },
+    { path: 'hr/employees', canActivate: [roleGuard(['HR Admin','Project Manager']), permissionGuard('employees')], loadComponent: () => import('./features/management/employee-management').then(module => module.EmployeeManagementComponent) },
+    { path: 'hr/roles', canActivate: [roleGuard(['HR Admin']), permissionGuard('settings')], loadComponent: () => import('./features/management/role-permissions').then(module => module.RolePermissionsComponent) },
+    { path: 'hr/departments', canActivate: [roleGuard(['HR Admin','Project Manager']), permissionGuard('settings')], data: { mode: 'hr-departments', title: 'Department Management', section: 'ORGANIZATION' }, loadComponent: () => import('./features/management/generic').then(module => module.GenericComponent) },
+    { path: 'hr/projects', canActivate: [roleGuard(['HR Admin','Project Manager']), permissionGuard('projects')], data: { mode: 'hr-projects', title: 'Project Management', section: 'PROJECTS' }, loadComponent: () => import('./features/management/generic').then(module => module.GenericComponent) },
+    { path: 'hr/modules', canActivate: [roleGuard(['HR Admin','Project Manager']), permissionGuard('modules')], data: { mode: 'modules', title: 'Module Management', section: 'PROJECTS' }, loadComponent: () => import('./features/management/generic').then(module => module.GenericComponent) },
+    { path: 'hr/tasks', canActivate: [roleGuard(['HR Admin','Project Manager']), permissionGuard('tasks')], data: { mode: 'tasks', title: 'Task Management', section: 'PROJECTS' }, loadComponent: () => import('./features/management/generic').then(module => module.GenericComponent) },
+    { path: 'hr/timesheets', canActivate: [roleGuard(['HR Admin','Project Manager']), permissionGuard('hr-final-approval')], data: { mode: 'hr-timesheets', title: 'Timesheet Approvals', section: 'APPROVALS' }, loadComponent: () => import('./features/management/generic').then(module => module.GenericComponent) },
+    { path: 'hr/leave', canActivate: [roleGuard(['HR Admin','Project Manager']), permissionGuard('leave')], data: { mode: 'hr-leave', title: 'Leave Approvals', section: 'APPROVALS' }, loadComponent: () => import('./features/management/generic').then(module => module.GenericComponent) },
+    { path: 'hr/permission', canActivate: [roleGuard(['HR Admin','Project Manager']), permissionGuard('permission')], data: { mode: 'hr-permission', title: 'Permission Approvals', section: 'APPROVALS' }, loadComponent: () => import('./features/management/generic').then(module => module.GenericComponent) },
+    { path: 'hr/attendance', canActivate: [roleGuard(['HR Admin','Project Manager']), permissionGuard('attendance')], loadComponent: () => import('./features/management/attendance').then(module => module.AttendanceComponent) },
+    { path: 'reports', canActivate: [permissionGuard('reports')], data: { mode: 'reports', title: 'Reports & Analytics', section: 'ANALYTICS' }, loadComponent: () => import('./features/management/generic').then(module => module.GenericComponent) },
+    { path: 'settings', canActivate: [roleGuard(['HR Admin']), permissionGuard('settings')], loadComponent: () => import('./features/management/settings').then(module => module.SettingsComponent) },
   ] },
-  { path: '**', component: NotFoundComponent },
+  { path: '**', loadComponent: () => import('./features/dashboard/not-found').then(module => module.NotFoundComponent) },
 ];

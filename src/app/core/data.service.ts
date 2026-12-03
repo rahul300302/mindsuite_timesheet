@@ -11,21 +11,49 @@ export class DataService {
   readonly ready=signal(false);
   readonly revision=signal(0);
   value!:AppData;
+  private initialization:Promise<AppData>|null=null;
   constructor(private http:HttpClient){
+    this.hydrateLocalData();
     window.addEventListener('storage',event=>{
-      if(event.key!==this.storageKey||!event.newValue)return;
+      if(event.key!==this.storageKey)return;
+      if(!event.newValue){this.ready.set(false);return;}
       try{this.value=JSON.parse(event.newValue);this.value.accessControl=mergeAccessControl(this.value.accessControl);this.revision.update(value=>value+1);}catch{/* Ignore incomplete external writes. */}
     });
   }
-  async initialize(){
-    const saved=localStorage.getItem(this.storageKey);
-    if(saved){ this.value=JSON.parse(saved); }
-    else { this.value=await firstValueFrom(this.http.get<AppData>('assets/data/app-data.json')); }
-    this.value.accessControl=mergeAccessControl(this.value.accessControl);
-    this.seed=structuredClone(this.value);
-    this.persist(); this.ready.set(true);
+  private hydrateLocalData(){
+    let saved:string|null=null;
+    try{saved=localStorage.getItem(this.storageKey);}catch{return;}
+    if(!saved)return;
+    try{
+      const parsed=JSON.parse(saved) as AppData;
+      if(!parsed||!Array.isArray(parsed.employees))throw new Error('Invalid saved HRMS data');
+      this.value=parsed;
+      const needsMigration=!parsed.accessControl;
+      this.value.accessControl=mergeAccessControl(parsed.accessControl);
+      this.seed=structuredClone(this.value);
+      this.ready.set(true);
+      if(needsMigration)this.persist();
+    }catch{
+      try{localStorage.removeItem(this.storageKey);}catch{/* Storage may be disabled by the browser. */}
+    }
   }
-  persist(){ localStorage.setItem(this.storageKey,JSON.stringify(this.value)); this.revision.update(value=>value+1); }
+  initialize():Promise<AppData>{
+    if(this.ready())return Promise.resolve(this.value);
+    if(this.initialization)return this.initialization;
+    this.initialization=firstValueFrom(this.http.get<AppData>('assets/data/app-data.json')).then(data=>{
+      this.value=data;
+      this.value.accessControl=mergeAccessControl(data.accessControl);
+      this.seed=structuredClone(this.value);
+      this.persist();
+      this.ready.set(true);
+      return this.value;
+    }).catch(error=>{
+      this.initialization=null;
+      throw error;
+    });
+    return this.initialization;
+  }
+  persist(){ try{localStorage.setItem(this.storageKey,JSON.stringify(this.value));}catch{/* Keep the in-memory app usable if browser storage is unavailable or full. */} this.revision.update(value=>value+1); }
   can(userId:string,role:Role,module:AccessModule,action:PermissionAction):boolean {
     const employee=this.value.employees.find(candidate=>candidate.id===userId);
     if(!employee||employee.status!=='Active')return false;

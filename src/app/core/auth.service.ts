@@ -19,7 +19,8 @@ export class AuthService {
       return this.data.value?.employees.find(employee=>employee.id===saved.id && employee.status==='Active') ?? null;
     } catch { return null; }
   }
-  login(email:string,password:string): Employee|null {
+  async login(email:string,password:string): Promise<Employee|null> {
+    await this.data.initialize();
     const normalizedEmail=email.trim().toLowerCase();
     const demoAccounts:Record<string,Employee['role']>={
       'hr@gmail.com':'HR Admin',
@@ -32,9 +33,9 @@ export class AuthService {
       ? account.password===password&&account.status==='Active' ? account : undefined
       : demoRole&&password==='Mind@123' ? this.data.value.employees.find(employee=>employee.role===demoRole&&employee.status==='Active') : undefined;
     if (!user) return null;
-    this.current.set(user); localStorage.setItem('hrms_session',JSON.stringify(user)); return user;
+    this.current.set(user); try{localStorage.setItem('hrms_session',JSON.stringify(user));}catch{/* Sign-in remains available when browser storage is blocked. */} return user;
   }
-  logout(){ this.current.set(null); localStorage.removeItem('hrms_session'); }
+  logout(){ this.current.set(null); try{localStorage.removeItem('hrms_session');}catch{/* The in-memory session is still cleared. */} }
   isLoggedIn(){ const user=this.current(); return !!user && this.data.value.employees.some(employee=>employee.id===user.id && employee.status==='Active'); }
   hasRole(...roles:string[]){ const user=this.current();const saved=user&&this.data.value.employees.find(employee=>employee.id===user.id&&employee.status==='Active');return !!saved&&roles.includes(saved.role); }
 }
