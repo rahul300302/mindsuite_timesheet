@@ -1,0 +1,1 @@
+import { Component } from '@angular/core';import { RouterLink } from '@angular/router';@Component({standalone:true,imports:[RouterLink],template:`<section class="not"><h1>404</h1><p>This workspace page could not be found.</p><a routerLink="/">Return to dashboard</a></section>`,styles:[`h1{font-size:5rem}p{font-size:1.5rem}a{font-size:1.2rem}`]})export class NotFoundComponent{}
