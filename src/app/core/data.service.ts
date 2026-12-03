@@ -1,22 +1,52 @@
 import { Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
-import { AppData, Timesheet, LeaveRequest, PermissionRequest } from './models';
+import { AccessModule, AppData, PermissionAction, PermissionMap, Role, Timesheet, LeaveRequest, PermissionRequest } from './models';
+import { defaultRolePermissions, mergeAccessControl } from './access-control';
 
 @Injectable({providedIn:'root'})
 export class DataService {
   private storageKey='hrms_corporate_data';
   private seed:AppData|null=null;
   readonly ready=signal(false);
+  readonly revision=signal(0);
   value!:AppData;
   constructor(private http:HttpClient){}
   async initialize(){
     const saved=localStorage.getItem(this.storageKey);
-    if(saved){ this.value=JSON.parse(saved); this.seed=structuredClone(this.value); this.ready.set(true); return; }
-    const data=await firstValueFrom(this.http.get<AppData>('assets/data/app-data.json'));
-    this.seed=data; this.value=structuredClone(data); localStorage.setItem(this.storageKey,JSON.stringify(this.value)); this.ready.set(true);
+    if(saved){ this.value=JSON.parse(saved); }
+    else { this.value=await firstValueFrom(this.http.get<AppData>('assets/data/app-data.json')); }
+    this.value.accessControl=mergeAccessControl(this.value.accessControl);
+    this.seed=structuredClone(this.value);
+    this.persist(); this.ready.set(true);
   }
-  persist(){ localStorage.setItem(this.storageKey,JSON.stringify(this.value)); }
+  persist(){ localStorage.setItem(this.storageKey,JSON.stringify(this.value)); this.revision.update(value=>value+1); }
+  can(userId:string,role:Role,module:AccessModule,action:PermissionAction):boolean {
+    if(role==='HR Admin') return true;
+    const access=this.value.accessControl ?? mergeAccessControl();
+    const userPermissions=access.userPermissions[userId]?.[module];
+    const allowed=userPermissions ?? access.rolePermissions[role]?.[module] ?? [];
+    return allowed.includes(action);
+  }
+  seedAccessControl(){return {rolePermissions:defaultRolePermissions(),userPermissions:{}} as NonNullable<AppData['accessControl']>;}
+  setRolePermission(role:Role,module:AccessModule,action:PermissionAction,enabled:boolean){
+    if(role==='HR Admin') return;
+    this.value.accessControl ??= mergeAccessControl();
+    const current=new Set(this.value.accessControl.rolePermissions[role]?.[module] ?? []);
+    enabled?current.add(action):current.delete(action);
+    this.value.accessControl.rolePermissions[role][module]=[...current]; this.persist();
+  }
+  setUserPermission(userId:string,module:AccessModule,action:PermissionAction,enabled:boolean){
+    this.value.accessControl ??= mergeAccessControl();
+    const current=new Set(this.value.accessControl.userPermissions[userId]?.[module] ?? this.value.accessControl.rolePermissions[this.value.employees.find(e=>e.id===userId)?.role ?? 'Employee']?.[module] ?? []);
+    enabled?current.add(action):current.delete(action);
+    this.value.accessControl.userPermissions[userId] ??= {};
+    this.value.accessControl.userPermissions[userId][module]=[...current]; this.persist();
+  }
+  clearUserPermission(userId:string,module:AccessModule){
+    const permissions=this.value.accessControl?.userPermissions[userId];
+    if(permissions){ delete permissions[module]; this.persist(); }
+  }
   reset(){ if(this.seed) this.value=structuredClone(this.seed); else { localStorage.removeItem(this.storageKey); location.reload(); return; } this.persist(); }
   exportJson(){ const blob=new Blob([JSON.stringify(this.value,null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='hrms-backup.json'; a.click(); URL.revokeObjectURL(a.href); }
   importJson(file:File){ const reader=new FileReader(); reader.onload=()=>{ try{ this.value=JSON.parse(String(reader.result)); this.persist(); location.reload(); }catch{ alert('Invalid JSON backup'); } }; reader.readAsText(file); }
